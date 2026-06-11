@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>🧋 模拟经营奶茶店</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <div id="app">
+    <nav>
+      <div class="nav-brand">
+        <span class="logo">🧋</span>
+        <h1 id="nav-shop-name">我的奶茶店</h1>
+        <span class="day-badge">第 <span id="stat-day">1</span> 天</span>
+      </div>
+      <ul class="nav-links">
+        <li><a data-page="dashboard" class="active"><span class="nav-icon">🏠</span> 仪表盘</a></li>
+        <li><a data-page="inventory"><span class="nav-icon">🛒</span> 原料采购</a></li>
+        <li><a data-page="employees"><span class="nav-icon">👥</span> 员工管理</a></li>
+        <li><a data-page="lab"><span class="nav-icon">🧪</span> 配方实验室</a></li>
+        <li><a data-page="menu"><span class="nav-icon">📋</span> 饮品菜单</a></li>
+        <li><a data-page="finance"><span class="nav-icon">📊</span> 财务报表</a></li>
+        <li><a data-page="loan"><span class="nav-icon">🏦</span> 银行贷款</a></li>
+        <li><a data-page="upgrade"><span class="nav-icon">⬆️</span> 店铺升级</a></li>
+      </ul>
+      <div class="nav-footer">
+        <button class="btn btn-sm btn-secondary" id="btn-export" style="color:#C4A882;border-color:rgba(255,255,255,0.2);">📥 导出存档</button>
+        <button class="btn btn-sm btn-secondary" id="btn-import" style="color:#C4A882;border-color:rgba(255,255,255,0.2);">📤 导入存档</button>
+        <input type="file" id="import-file" accept=".json" style="display:none;">
+        <button class="btn btn-sm btn-danger" id="btn-reset" style="margin-top:4px;">🔄 重置游戏</button>
+      </div>
+    </nav>
+
+    <main>
+      <div class="page active" id="page-dashboard">
+        <div class="page-header">
+          <h2>🏠 仪表盘</h2>
+          <p>店铺经营概览 · 声望 <span id="stat-reputation">50</span> · 满意度 <span id="stat-satisfaction">70%</span></p>
+        </div>
+        <div id="dashboard-stats"></div>
+        <div class="grid-2 mt-16">
+          <div class="card">
+            <h4 style="margin-bottom:12px;">🥤 饮品销量排行</h4>
+            <div id="dashboard-drinks"></div>
+          </div>
+          <div class="card">
+            <h4 style="margin-bottom:12px;">⚡ 活跃事件</h4>
+            <div id="dashboard-events"></div>
+          </div>
+        </div>
+        <div class="mt-16" id="dashboard-actions"></div>
+      </div>
+
+      <div class="page" id="page-inventory">
+        <div class="page-header">
+          <h2>🛒 原料采购</h2>
+          <p>采购原料补充库存 · 余额：¥<span id="stat-cash">5000</span></p>
+        </div>
+        <div class="grid-4" id="inventory-grid"></div>
+      </div>
+
+      <div class="page" id="page-employees">
+        <div class="page-header">
+          <h2>👥 员工管理</h2>
+          <p>雇佣和管理你的团队</p>
+        </div>
+        <div class="grid-3" id="employee-list"></div>
+        <div id="hire-section"></div>
+      </div>
+
+      <div class="page" id="page-lab">
+        <div class="page-header">
+          <h2>🧪 配方实验室</h2>
+          <p>自由调配原料比例，研发新饮品</p>
+        </div>
+        <div class="grid-2">
+          <div id="lab-panel"></div>
+          <div>
+            <div class="card">
+              <h4 style="margin-bottom:8px;">📊 配方比例图</h4>
+              <canvas id="lab-donut" style="width:100%;height:200px;"></canvas>
+            </div>
+            <div class="card mt-16" style="max-height:420px;overflow-y:auto;">
+              <h4 style="margin-bottom:12px;">📜 研发记录</h4>
+              <div id="lab-history"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="page" id="page-menu">
+        <div class="page-header">
+          <h2>📋 饮品菜单</h2>
+          <p>管理已研发饮品、调整售价、上下架</p>
+        </div>
+        <div class="grid-3" id="menu-list"></div>
+      </div>
+
+      <div class="page" id="page-finance">
+        <div class="page-header">
+          <h2>📊 财务报表</h2>
+          <p>每日收支明细与历史趋势</p>
+        </div>
+        <div id="finance-today"></div>
+        <div id="finance-chart-container"></div>
+        <div id="finance-table" class="mt-16"></div>
+        <div id="finance-balance" class="mt-16"></div>
+      </div>
+
+      <div class="page" id="page-loan">
+        <div class="page-header">
+          <h2>🏦 银行贷款</h2>
+          <p>申请贷款或还款 · 日利率 0.5%</p>
+        </div>
+        <div class="grid-2">
+          <div>
+            <div class="card mb-16">
+              <h4 style="margin-bottom:12px;">💸 申请贷款</h4>
+              <div class="input-group">
+                <label>贷款金额（1000 - 50000）</label>
+                <input type="number" id="loan-amount" value="5000" min="1000" max="50000" step="1000">
+              </div>
+              <div class="alert alert-info" style="font-size:12px;">
+                💡 日利率 0.5%，每日自动从余额扣除利息。例如借10000元每天利息50元。
+              </div>
+              <button class="btn btn-primary" id="btn-take-loan" style="width:100%;">申请贷款</button>
+            </div>
+          </div>
+          <div>
+            <div class="card mb-16">
+              <h4 style="margin-bottom:12px;">📊 贷款概览</h4>
+              <div id="loan-summary"></div>
+            </div>
+            <div class="card">
+              <h4 style="margin-bottom:12px;">📋 当前贷款</h4>
+              <div id="loan-list"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="page" id="page-upgrade">
+        <div class="page-header">
+          <h2>⬆️ 店铺升级</h2>
+          <p>升级装修等级，提高客流量上限</p>
+        </div>
+        <div id="upgrade-info"></div>
+      </div>
+    </main>
+  </div>
+
+  <script src="js/state.js"></script>
+  <script src="js/chart.js"></script>
+  <script src="js/customer.js"></script>
+  <script src="js/employee.js"></script>
+  <script src="js/lab.js"></script>
+  <script src="js/events.js"></script>
+  <script src="js/shop.js"></script>
+  <script src="js/finance.js"></script>
+  <script src="js/save.js"></script>
+  <script src="js/ui.js"></script>
+  <script src="js/main.js"></script>
+</body>
+</html>
